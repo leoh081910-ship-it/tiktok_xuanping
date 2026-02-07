@@ -8,8 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Slider } from '@/components/ui/slider';
 import { Skeleton } from '@/components/ui/skeleton';
-import { 
-  Search, 
+import {
+  Search,
   Filter,
   TrendingUp,
   TrendingDown,
@@ -24,6 +24,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { ScoreBreakdown } from '@/components/product/ScoreBreakdown';
 
 interface Product {
   id: string;
@@ -39,7 +40,20 @@ interface Product {
   data_source: string;
   primary_data_source?: string;  // 主要数据来源
   profit_margin: number;
+
+  // v2.0 评分（保留兼容）
   fusion_score?: number;        // 融合评分
+
+  // v2.1 新增：三维度得分
+  social_viral_score?: number;        // 社交爆火 0-50
+  arbitrage_score?: number;           // 价差套利 0-30
+  market_validation_score?: number;   // 市场验证 0-20
+
+  // v2.1 新增：机会标志
+  is_super_opportunity?: boolean;     // 超级机会商品
+  is_viral_potential?: boolean;       // 病毒潜力
+  is_arbitrage_opportunity?: boolean; // 套利机会
+
   rating?: number;              // 评分
   review_count?: number;        // 评价数
   tiktok_data?: Record<string, unknown>;  // 三平台数据
@@ -52,8 +66,16 @@ export default function Products() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [priceRange, setPriceRange] = useState([0, 100]);
-  const [sortBy, setSortBy] = useState('date');
+  const [priceRange, setPriceRange] = useState([0, 10000]); // 包含所有正常价格商品
+
+  // v2.1 更新：默认排序改为社交爆火
+  const [sortBy, setSortBy] = useState('social_viral');
+
+  // v2.1 新增：评分筛选状态
+  const [showSuperOpportunity, setShowSuperOpportunity] = useState(false);
+  const [showViralPotential, setShowViralPotential] = useState(false);
+  const [showArbitrage, setShowArbitrage] = useState(false);
+
   const [filterOpen, setFilterOpen] = useState(true);
 
   useEffect(() => {
@@ -78,19 +100,33 @@ export default function Products() {
   useEffect(() => {
     filterProducts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [products, searchQuery, selectedCountries, selectedCategories, priceRange, sortBy]);
+  }, [products, searchQuery, selectedCountries, selectedCategories, priceRange, sortBy, showSuperOpportunity, showViralPotential, showArbitrage]);
 
   const loadProducts = async () => {
     try {
       // 从数据库读取真实数据
-      console.log('从数据库读取商品数据...');
-      const { data, error } = await supabase
+      console.log('📡 从数据库读取商品数据...');
+      console.log('   Supabase URL:', import.meta.env.VITE_SUPABASE_URL);
+      console.log('   ANON Key前10位:', import.meta.env.VITE_SUPABASE_ANON_KEY?.substring(0, 10) + '...');
+
+      const { data, error, status, statusText } = await supabase
         .from('tiktok_products')
         .select('*')
         .order('created_at', { ascending: false });
 
+      console.log('📊 Supabase响应:');
+      console.log(`   Status: ${status} ${statusText}`);
+      console.log(`   Error:`, error);
+      console.log(`   Data length: ${data?.length || 0}`);
+
       if (error) {
-        console.error('读取商品数据失败:', error);
+        console.error('❌ 读取商品数据失败:', error);
+        console.error('   错误详情:', {
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          code: error.code,
+        });
         // 出错时使用模拟数据作为后备
         const mockProducts = Array(10).fill(0).map((_, index) => ({
           id: `mock_${Date.now()}_${index}`,
@@ -141,20 +177,34 @@ export default function Products() {
   };
 
   const filterProducts = () => {
+    console.log('🔍 filterProducts 被调用', {
+      productsCount: products.length,
+      sortBy,
+      searchQuery,
+      selectedCountries,
+      selectedCategories,
+      priceRange,
+      showSuperOpportunity,
+      showViralPotential,
+      showArbitrage
+    });
+
     let filtered = [...products];
 
     // 搜索过滤
     if (searchQuery) {
-      filtered = filtered.filter(p => 
+      filtered = filtered.filter(p =>
         p.name.toLowerCase().includes(searchQuery.toLowerCase())
       );
+      console.log(`  搜索过滤后: ${filtered.length} 个商品`);
     }
 
     // 国家过滤
     if (selectedCountries.length > 0) {
-      filtered = filtered.filter(p => 
+      filtered = filtered.filter(p =>
         p.countries.some(c => selectedCountries.includes(c))
       );
+      console.log(`  国家过滤后: ${filtered.length} 个商品`);
     }
 
     // 类目过滤
@@ -163,14 +213,41 @@ export default function Products() {
         const category = p.category as Record<string, unknown>;
         return selectedCategories.includes(String(category.primary));
       });
+      console.log(`  类目过滤后: ${filtered.length} 个商品`);
     }
 
     // 价格过滤
+    const beforePriceFilter = filtered.length;
     filtered = filtered.filter(p => {
       const price = p.price as Record<string, unknown>;
-      const value = Number(price.value) || 0;
+      const value = Number(price?.value || 0);
+      // 无价格的商品通过过滤（保留显示）
+      if (!price?.value) return true;
       return value >= priceRange[0] && value <= priceRange[1];
     });
+    const afterPriceFilter = filtered.length;
+    if (beforePriceFilter !== afterPriceFilter) {
+      const withPrice = filtered.filter(p => p.price?.value).length;
+      const withoutPrice = beforePriceFilter - withPrice;
+      console.log(`  💰 价格过滤 [$${priceRange[0]}-$${priceRange[1]}]: ${beforePriceFilter} -> ${afterPriceFilter} (有价格: ${withPrice}, 无价格: ${withoutPrice})`);
+    }
+
+    // v2.1 新增：评分筛选
+    if (showSuperOpportunity) {
+      const beforeCount = filtered.length;
+      filtered = filtered.filter(p => (p.is_super_opportunity as boolean));
+      console.log(`  超级机会筛选: ${beforeCount} -> ${filtered.length}`);
+    }
+    if (showViralPotential) {
+      const beforeCount = filtered.length;
+      filtered = filtered.filter(p => (p.is_viral_potential as boolean));
+      console.log(`  病毒潜力筛选: ${beforeCount} -> ${filtered.length}`);
+    }
+    if (showArbitrage) {
+      const beforeCount = filtered.length;
+      filtered = filtered.filter(p => (p.is_arbitrage_opportunity as boolean));
+      console.log(`  套利机会筛选: ${beforeCount} -> ${filtered.length}`);
+    }
 
     // 排序
     filtered.sort((a, b) => {
@@ -181,20 +258,47 @@ export default function Products() {
       const growthA = a.growth as Record<string, unknown>;
       const growthB = b.growth as Record<string, unknown>;
 
+      // v2.1 新增：三维度排序
+      const socialA = a.social_viral_score || 0;
+      const socialB = b.social_viral_score || 0;
+      const arbitrageA = a.arbitrage_score || 0;
+      const arbitrageB = b.arbitrage_score || 0;
+      const marketA = a.market_validation_score || 0;
+      const marketB = b.market_validation_score || 0;
+
       switch (sortBy) {
+        case 'social_viral':
+          return socialB - socialA;
+        case 'arbitrage':
+          return arbitrageB - arbitrageA;
+        case 'market_validation':
+          return marketB - marketA;
         case 'price_asc':
+          // 无价格的排在最后
+          if (!priceA?.value && !priceB?.value) return 0;
+          if (!priceA?.value) return 1;
+          if (!priceB?.value) return -1;
           return Number(priceA.value) - Number(priceB.value);
         case 'price_desc':
+          // 无价格的排在最后
+          if (!priceA?.value && !priceB?.value) return 0;
+          if (!priceA?.value) return 1;
+          if (!priceB?.value) return -1;
           return Number(priceB.value) - Number(priceA.value);
         case 'sales':
-          return Number(salesB.monthly) - Number(salesA.monthly);
+          return Number(salesB?.monthly || 0) - Number(salesA?.monthly || 0);
         case 'growth':
-          return Number(growthB.rate) - Number(growthA.rate);
+          return Number(growthB?.rate || 0) - Number(growthA?.rate || 0);
         default: // date
           return 0;
       }
     });
 
+    if (sortBy !== 'date') {
+      console.log(`  排序方式: ${sortBy}, 第一名商品评分:`, filtered[0]?.social_viral_score);
+    }
+
+    console.log(`✅ 最终结果: ${filtered.length} 个商品\n`);
     setFilteredProducts(filtered);
   };
 
@@ -218,8 +322,11 @@ export default function Products() {
     setSearchQuery('');
     setSelectedCountries([]);
     setSelectedCategories([]);
-    setPriceRange([0, 100]);
-    setSortBy('date');
+    setPriceRange([0, 5000]); // 恢复正常价格范围
+    setSortBy('social_viral');
+    setShowSuperOpportunity(false);
+    setShowViralPotential(false);
+    setShowArbitrage(false);
   };
 
   const getTrendIcon = (trend: string) => {
@@ -261,7 +368,8 @@ export default function Products() {
         <h1 className="text-2xl font-bold mb-2">商品数据中心</h1>
         <p className="text-sm text-muted-foreground">
           共 {filteredProducts.length} 个商品
-          {selectedCountries.length > 0 || selectedCategories.length > 0 || searchQuery ?
+          {selectedCountries.length > 0 || selectedCategories.length > 0 || searchQuery ||
+            showSuperOpportunity || showViralPotential || showArbitrage ?
             ` (已应用筛选)` : ''}
         </p>
       </div>
@@ -276,7 +384,8 @@ export default function Products() {
                   <Filter className="h-4 w-4" />
                   筛选
                 </CardTitle>
-                {(selectedCountries.length > 0 || selectedCategories.length > 0 || searchQuery) && (
+                {(selectedCountries.length > 0 || selectedCategories.length > 0 || searchQuery ||
+                  showSuperOpportunity || showViralPotential || showArbitrage) && (
                   <Button variant="ghost" size="sm" onClick={clearFilters}>
                     清除
                   </Button>
@@ -356,7 +465,7 @@ export default function Products() {
                   <Slider
                     value={priceRange}
                     onValueChange={setPriceRange}
-                    max={100}
+                    max={5000}
                     step={5}
                     className="w-full"
                   />
@@ -366,6 +475,55 @@ export default function Products() {
                   </div>
                 </div>
               </div>
+
+              {/* v2.1 新增：评分筛选 */}
+              <Collapsible defaultOpen>
+                <CollapsibleTrigger className="flex items-center justify-between w-full">
+                  <Label className="cursor-pointer">🏆 评分筛选</Label>
+                  <ChevronDown className="h-4 w-4" />
+                </CollapsibleTrigger>
+                <CollapsibleContent className="space-y-2 mt-2">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="super_opportunity"
+                      checked={showSuperOpportunity}
+                      onCheckedChange={(checked) => setShowSuperOpportunity(checked as boolean)}
+                    />
+                    <label
+                      htmlFor="super_opportunity"
+                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                    >
+                      🏆 超级机会商品 (≥70分)
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="viral_potential"
+                      checked={showViralPotential}
+                      onCheckedChange={(checked) => setShowViralPotential(checked as boolean)}
+                    />
+                    <label
+                      htmlFor="viral_potential"
+                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                    >
+                      🔥 病毒潜力
+                    </label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="arbitrage"
+                      checked={showArbitrage}
+                      onCheckedChange={(checked) => setShowArbitrage(checked as boolean)}
+                    />
+                    <label
+                      htmlFor="arbitrage"
+                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                    >
+                      💎 套利机会
+                    </label>
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
             </CardContent>
           </Card>
         </div>
@@ -384,6 +542,9 @@ export default function Products() {
                     <SelectValue placeholder="排序方式" />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="social_viral">🔥 社交爆火</SelectItem>
+                    <SelectItem value="arbitrage">💎 价差套利</SelectItem>
+                    <SelectItem value="market_validation">✅ 市场验证</SelectItem>
                     <SelectItem value="date">最新上架</SelectItem>
                     <SelectItem value="sales">销量最高</SelectItem>
                     <SelectItem value="growth">增长最快</SelectItem>
@@ -541,7 +702,7 @@ export default function Products() {
                       <div className="flex items-center justify-between mt-3">
                         <div>
                           <div className="product-price text-xl font-bold text-primary">
-                            ${Number(price?.value).toFixed(2)}
+                            {price?.value ? `$${Number(price.value).toFixed(2)}` : '价格暂无'}
                           </div>
                           {price?.originalPrice && (
                             <div className="text-xs text-muted-foreground line-through">
@@ -569,6 +730,19 @@ export default function Products() {
                             融合评分: <span className="font-bold ml-1">{(product as Record<string, unknown>).fusion_score as number}/100</span>
                           </Badge>
                         </div>
+                      )}
+
+                      {/* v2.1 新增：三维度得分显示 */}
+                      {product.social_viral_score && (
+                        <ScoreBreakdown
+                          fusionScore={(product as Record<string, unknown>).fusion_score as number}
+                          socialViralScore={product.social_viral_score}
+                          arbitrageScore={product.arbitrage_score}
+                          marketValidationScore={product.market_validation_score}
+                          isSuperOpportunity={product.is_super_opportunity}
+                          isViralPotential={product.is_viral_potential}
+                          isArbitrageOpportunity={product.is_arbitrage_opportunity}
+                        />
                       )}
 
                       {/* 评分（如果有） */}

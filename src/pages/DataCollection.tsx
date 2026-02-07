@@ -1010,7 +1010,7 @@ export default function DataCollection() {
                       <li>• <strong>Shopee 数据：</strong>真实价格、销量、评分、评价数</li>
                       <li>• <strong>TikTok 数据：</strong>流行趋势、热门话题标签</li>
                       <li>• <strong>融合评分：</strong>综合销量(40分) + 评分(20分) + 趋势(30分) + 价格(10分)</li>
-                      <li>• <strong>高潜力商品：</strong>评分 > 60 分的商品优先推荐</li>
+                      <li>• <strong>高潜力商品：</strong>评分 {'>'} 60 分的商品优先推荐</li>
                       <li>• <strong>支持国家：</strong>越南、泰国、马来西亚、新加坡</li>
                     </ul>
                   </div>
@@ -1185,7 +1185,7 @@ export default function DataCollection() {
                   <p className="font-semibold mb-2">套利机会标准</p>
                   <ul className="space-y-1 text-muted-foreground">
                     <li>✅ 融合评分 ≥ 70 分</li>
-                    <li>✅ Google 价格 > Shopee 价格 20%+</li>
+                    <li>✅ Google 价格 {'>'} Shopee 价格 20%+</li>
                     <li>✅ TikTok 趋势匹配 ≥ 2 个</li>
                     <li>✅ Shopee 评分 ≥ 4.0</li>
                     <li>✅ 利润空间 ≥ 30%</li>

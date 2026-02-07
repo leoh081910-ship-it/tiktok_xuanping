@@ -11,6 +11,7 @@ import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import VerifyConfig from "./pages/VerifyConfig";
 import EnvDebug from "./pages/EnvDebug";
+import TitleOptimizerDemoPage from "./pages/TitleOptimizerDemoPage";
 
 export const routers = [
     {
@@ -67,6 +68,11 @@ export const routers = [
       path: "/env-debug",
       name: 'env-debug',
       element: <Layout><EnvDebug /></Layout>,
+    },
+    {
+      path: "/title-optimizer-demo",
+      name: 'title-optimizer-demo',
+      element: <Layout><TitleOptimizerDemoPage /></Layout>,
     },
     /* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */
     {
