@@ -1,13 +1,14 @@
 import { Link, useLocation } from 'react-router-dom';
-import { 
-  Home, 
-  Package, 
-  TrendingUp, 
-  Lightbulb, 
+import {
+  Home,
+  Package,
+  TrendingUp,
+  Lightbulb,
   Heart,
   Settings,
   Database,
   Sparkles,
+  Languages,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
@@ -23,6 +24,7 @@ const menuItems = [
       { icon: Sparkles, label: 'TikTok官方', path: '/tiktok-official' },
       { icon: Lightbulb, label: '智能推荐', path: '/recommendations' },
       { icon: Heart, label: '收藏夹', path: '/favorites' },
+      { icon: Languages, label: '标题优化器', path: '/title-optimizer-demo' },
     ],
   },
   {
