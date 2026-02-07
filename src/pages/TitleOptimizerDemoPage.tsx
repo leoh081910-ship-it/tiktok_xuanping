@@ -1,5 +1,7 @@
-import { TitleOptimizerLite } from '@/components/title-optimizer/TitleOptimizerLite'
+import { TitleOptimizer } from '@/components/title-optimizer/TitleOptimizer'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { AlertCircle, Info } from 'lucide-react'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 export default function TitleOptimizerDemoPage() {
   // 示例商品标题
@@ -24,6 +26,15 @@ export default function TitleOptimizerDemoPage() {
         </div>
 
         {/* 功能说明 */}
+        <Alert>
+          <Info className="h-4 w-4" />
+          <AlertTitle>完整版功能</AlertTitle>
+          <AlertDescription>
+            当前使用完整版标题优化器，需要部署 Edge Function。
+            如果无法使用，请参考部署指南：<code>DEPLOY_TITLE_OPTIMIZER.md</code>
+          </AlertDescription>
+        </Alert>
+
         <Card>
           <CardHeader>
             <CardTitle>✨ 核心功能</CardTitle>
@@ -107,7 +118,7 @@ export default function TitleOptimizerDemoPage() {
 
         {/* 标题优化器组件 */}
         <div id="optimizer">
-          <TitleOptimizerLite
+          <TitleOptimizer
             productTitle={exampleTitles[0]}
             onTitleCopied={(country, title) => {
               console.log(`已复制 ${country} 标题:`, title)
