@@ -1,0 +1,343 @@
+{
+  "version": "3.1.0",
+  "last_updated": "2026-02-11",
+  "data_sources": {
+    "product_opportunities": {
+      "name": "商品机会数据",
+      "description": "TikTok官方推荐的商品机会",
+      "sources": [
+        {
+          "id": "tk精选推荐",
+          "name": "TikTok精选推荐",
+          "api_endpoint": "/supabase/functions/collect-tiktok-data/index.ts",
+          "countries": ["SG", "MY", "TH", "VN"],
+          "update_frequency": "realtime",
+          "priority": "high",
+          "fields": ["image_url", "title", "price", "sales", "gmv", "ctr", "country"]
+        },
+        {
+          "id": "tk商品推荐",
+          "name": "TikTok商品推荐",
+          "api_endpoint": "/supabase/functions/collect-tiktok-data/index.ts",
+          "countries": ["SG", "MY", "TH", "VN"],
+          "update_frequency": "realtime",
+          "priority": "high",
+          "fields": ["image_url", "title", "price", "sales", "gmv", "ctr", "country"]
+        },
+        {
+          "id": "tk新品推荐",
+          "name": "TikTok新品推荐",
+          "api_endpoint": "/supabase/functions/collect-tiktok-data/index.ts",
+          "countries": ["SG", "MY", "TH", "VN"],
+          "update_frequency": "realtime",
+          "priority": "medium",
+          "fields": ["image_url", "title", "price", "sales", "gmv", "ctr", "country"]
+        },
+        {
+          "id": "tk关键词推荐",
+          "name": "TikTok关键词推荐",
+          "api_endpoint": "/supabase/functions/collect-tiktok-data/index.ts",
+          "countries": ["SG", "MY", "TH", "VN"],
+          "update_frequency": "realtime",
+          "priority": "medium",
+          "fields": ["image_url", "title", "price", "sales", "gmv", "ctr", "country"]
+        }
+      ],
+      "total_sources": 4
+    },
+    "market_rankings": {
+      "name": "市场验证榜单",
+      "description": "TikTok官方榜单数据（总榜/视频榜/商品卡/新品榜）",
+      "sources": [
+        {
+          "id": "tk总榜",
+          "name": "TikTok总榜",
+          "api_endpoint": "/supabase/functions/collect-tiktok-data/index.ts",
+          "countries": ["SG", "MY", "TH", "VN"],
+          "time_ranges": ["7天", "28天"],
+          "priority": "high",
+          "fields": ["title", "price", "gmv", "ctr", "rank", "country"]
+        },
+        {
+          "id": "tk视频榜",
+          "name": "TikTok视频榜",
+          "api_endpoint": "/supabase/functions/collect-tiktok-data/index.ts",
+          "countries": ["SG", "MY", "TH", "VN"],
+          "time_ranges": ["7天", "28天"],
+          "priority": "high",
+          "fields": ["title", "price", "gmv", "ctr", "rank", "country"]
+        },
+        {
+          "id": "tk商品卡",
+          "name": "TikTok商品卡榜",
+          "api_endpoint": "/supabase/functions/collect-tiktok-data/index.ts",
+          "countries": ["SG", "MY", "TH", "VN"],
+          "time_ranges": ["7天", "28天"],
+          "priority": "medium",
+          "fields": ["title", "price", "gmv", "ctr", "rank", "country"]
+        },
+        {
+          "id": "tk新品榜",
+          "name": "TikTok新品榜",
+          "api_endpoint": "/supabase/functions/collect-tiktok-data/index.ts",
+          "countries": ["SG", "MY", "TH", "VN"],
+          "time_ranges": ["7天", "28天"],
+          "priority": "medium",
+          "fields": ["title", "price", "gmv", "ctr", "rank", "country"]
+        }
+      ],
+      "total_sources": 4
+    },
+    "keyword_rankings": {
+      "name": "关键词榜单",
+      "description": "关键词趋势数据（搜索量/增长/潜力）",
+      "sources": [
+        {
+          "id": "top_search_term",
+          "name": "Top Search Term",
+          "api_endpoint": "/supabase/functions/google-trends/index.ts",
+          "countries": ["SG", "MY", "TH", "VN"],
+          "time_ranges": ["7天", "28天"],
+          "priority": "high",
+          "fields": ["keyword", "search_volume", "clicks", "product_clicks", "sku_sales_index", "selling_products", "avg_price", "ctr_index", "opportunity_score"]
+        },
+        {
+          "id": "rising_term",
+          "name": "Rising Term",
+          "api_endpoint": "/supabase/functions/google-trends/index.ts",
+          "countries": ["SG", "MY", "TH", "VN"],
+          "time_ranges": ["7天", "28天"],
+          "priority": "high",
+          "fields": ["keyword", "search_volume", "growth_rate", "ctr_index", "opportunity_score"]
+        },
+        {
+          "id": "high_potential",
+          "name": "High Potential",
+          "api_endpoint": "/supabase/functions/google-trends/index.ts",
+          "countries": ["SG", "MY", "TH", "VN"],
+          "time_ranges": ["7天"],
+          "priority": "medium",
+          "fields": ["keyword", "search_volume", "growth_rate", "ctr_index", "opportunity_score"]
+        }
+      ],
+      "total_sources": 3
+    },
+    "third_party_data": {
+      "name": "第三方数据",
+      "description": "第三方平台数据（EchoTik/FastMoss/Shopee）",
+      "sources": [
+        {
+          "id": "echotik",
+          "name": "EchoTik API",
+          "api_endpoint": "https://api.echotik.com/api/v1",
+          "api_key_env": "ECHOTIK_API_KEY",
+          "countries": ["SG", "MY", "TH", "VN"],
+          "update_frequency": "daily",
+          "priority": "high",
+          "fields": ["product_heat", "sales", "user_rating", "review_count"]
+        },
+        {
+          "id": "fastmoss",
+          "name": "FastMoss API",
+          "api_endpoint": "https://api.fastmoss.com/v1",
+          "api_key_env": "FASTMOSS_API_KEY",
+          "countries": ["SG", "MY", "TH", "VN"],
+          "update_frequency": "daily",
+          "priority": "high",
+          "fields": ["product_heat", "sales", "user_rating", "review_count"]
+        },
+        {
+          "id": "shopee",
+          "name": "Shopee数据",
+          "api_endpoint": "/supabase/functions/fastmoss-scraper/index.ts",
+          "countries": ["SG", "MY", "TH", "VN"],
+          "update_frequency": "daily",
+          "priority": "medium",
+          "fields": ["product_heat", "sales", "user_rating", "review_count"]
+        }
+      ],
+      "total_sources": 3
+    }
+  },
+  "countries": {
+    "SG": {
+      "name": "Singapore",
+      "name_zh": "新加坡",
+      "currency": "SGD",
+      "exchange_rate_to_cny": 5.35,
+      "cost_config": {
+        "platform_commission": 0.071,
+        "transaction_fee": 0.0327,
+        "vat_rate": 0.095,
+        "shipping_cost_cny": 8.1,
+        "other_cost_cny": 2.5
+      }
+    },
+    "MY": {
+      "name": "Malaysia",
+      "name_zh": "马来西亚",
+      "currency": "MYR",
+      "exchange_rate_to_cny": 1.55,
+      "cost_config": {
+        "platform_commission": 0.1242,
+        "transaction_fee": 0.0378,
+        "vat_rate": 0.10,
+        "shipping_cost_cny": 17.5,
+        "other_cost_cny": 4
+      }
+    },
+    "TH": {
+      "name": "Thailand",
+      "name_zh": "泰国",
+      "currency": "THB",
+      "exchange_rate_to_cny": 0.20,
+      "cost_config": {
+        "platform_commission": 0.0749,
+        "transaction_fee": 0.0321,
+        "vat_rate": 0.1556,
+        "shipping_cost_cny": 17.36,
+        "other_cost_cny": 2.5
+      }
+    },
+    "VN": {
+      "name": "Vietnam",
+      "name_zh": "越南",
+      "currency": "VND",
+      "exchange_rate_to_cny": 0.0003,
+      "cost_config": {
+        "platform_commission": 0.1178,
+        "transaction_fee": 0.05,
+        "vat_rate": 0.13,
+        "shipping_cost_cny": 8.1,
+        "other_cost_cny": 2
+      }
+    }
+  },
+  "scoring_dimensions": {
+    "social_viral": {
+      "name": "社交爆火",
+      "weight": 0.25,
+      "source_system": "v2.1",
+      "features": {
+        "tiktok_heat_index": { "range": [0, 100], "weight": 0.4, "description": "TikTok热度指数" },
+        "hashtag_engagement": { "range": [0, 100], "weight": 0.3, "description": "标签参与度" },
+        "content_trend_score": { "range": [0, 100], "weight": 0.2, "description": "内容趋势性" },
+        "keyword_match_score": { "range": [0, 100], "weight": 0.1, "description": "关键词匹配度" }
+      }
+    },
+    "arbitrage": {
+      "name": "价差套利",
+      "weight": 0.20,
+      "source_system": "v2.1+v6.4",
+      "features": {
+        "profit_margin": { "range": [0, 50], "weight": 0.4, "description": "利润率" },
+        "price_gap": { "range": [0, 100], "weight": 0.3, "description": "价差绝对值" },
+        "price_reasonable_score": { "range": [0, 100], "weight": 0.2, "description": "价格合理性" },
+        "logistics_cost_ratio": { "range": [0, 50], "weight": 0.1, "description": "物流成本占比" }
+      }
+    },
+    "market_validation": {
+      "name": "市场验证",
+      "weight": 0.15,
+      "source_system": "v2.1",
+      "features": {
+        "shopee_sales": { "range": [0, 10000], "weight": 0.4, "description": "Shopee销量" },
+        "user_rating": { "range": [0, 5], "weight": 0.3, "description": "用户评分" },
+        "review_count": { "range": [0, 1000], "weight": 0.2, "description": "评价数" },
+        "conversion_rate": { "range": [0, 10], "weight": 0.1, "description": "转化率" }
+      }
+    },
+    "image_matching": {
+      "name": "图片匹配",
+      "weight": 0.10,
+      "source_system": "v3.0",
+      "features": {
+        "clip_embedding": { "type": "vector", "dimensions": 512, "description": "CLIP embedding向量" },
+        "avg_clip_similarity": { "range": [0, 1], "weight": 0.5, "description": "平均CLIP相似度" },
+        "top5_similar_products": { "type": "array", "description": "Top-5相似商品列表" },
+        "image_quality_score": { "range": [0, 100], "weight": 0.5, "description": "图片质量评分" }
+      }
+    },
+    "ranking_hot": {
+      "name": "榜单热度",
+      "weight": 0.10,
+      "source_system": "v6.4",
+      "features": {
+        "ranking_count": { "range": [0, 4], "weight": 0.3, "description": "榜单出现次数" },
+        "ranking_gmv": { "range": [0, 100000], "weight": 0.3, "description": "榜单GMV" },
+        "ranking_ctr": { "range": [0, 10], "weight": 0.2, "description": "榜单CTR" },
+        "ranking_position": { "range": [1, 100], "weight": 0.2, "description": "榜单排名" }
+      }
+    },
+    "keyword_trend": {
+      "name": "关键词趋势",
+      "weight": 0.10,
+      "source_system": "v6.4",
+      "features": {
+        "keyword_search_volume": { "range": [0, 100000], "weight": 0.3, "description": "关键词搜索量" },
+        "search_growth_rate": { "range": [-1, 1], "weight": 0.3, "description": "搜索增长率" },
+        "gap_index": { "range": [0, 1000], "weight": 0.2, "description": "Gap指数" },
+        "competing_products": { "range": [0, 100], "weight": 0.2, "description": "竞争商品数" }
+      }
+    },
+    "rank_trend": {
+      "name": "排名趋势",
+      "weight": 0.05,
+      "source_system": "v6.4",
+      "features": {
+        "rank_change": { "range": [-100, 100], "weight": 0.4, "description": "排名变化" },
+        "rank_change_rate": { "range": [-1, 1], "weight": 0.3, "description": "增长率" },
+        "is_potential_dark_horse": { "type": "boolean", "weight": 0.2, "description": "潜力黑马标志" },
+        "trend_direction": { "type": "enum", "values": ["rising", "stable", "declining"], "weight": 0.1, "description": "趋势方向" }
+      }
+    },
+    "content_preference": {
+      "name": "内容偏好",
+      "weight": 0.05,
+      "source_system": "v6.4",
+      "features": {
+        "content_preference": { "type": "enum", "values": ["video_driven", "mall_driven", "balanced"], "weight": 0.4, "description": "内容偏好" },
+        "content_gap_flag": { "type": "boolean", "weight": 0.3, "description": "内容缺口标志" },
+        "video_value_score": { "range": [0, 100], "weight": 0.2, "description": "视频价值分数" },
+        "conversion_efficiency": { "range": [0, 1], "weight": 0.1, "description": "转化效率" }
+      }
+    }
+  },
+  "output_settings": {
+    "csv_files": [
+      "product_feature_matrix_v31.csv",
+      "comprehensive_scores_v31.csv",
+      "profit_analysis.csv",
+      "trend_analysis.csv"
+    ],
+    "html_report": "tiktok_selection_report_v31.html",
+    "recommendation_levels": {
+      "super_opportunity": {
+        "name": "强烈推荐（超级机会）",
+        "min_score": 80,
+        "min_profit_margin": 20,
+        "icon": "⭐⭐⭐"
+      },
+      "strong_recommend": {
+        "name": "强烈推荐",
+        "min_score": 80,
+        "icon": "⭐⭐⭐"
+      },
+      "recommend": {
+        "name": "推荐",
+        "min_score": 60,
+        "icon": "⭐⭐"
+      },
+      "watch": {
+        "name": "关注",
+        "min_score": 40,
+        "icon": "⭐"
+      },
+      "not_recommend": {
+        "name": "不推荐",
+        "max_score": 39,
+        "icon": "❌"
+      }
+    }
+  }
+}
