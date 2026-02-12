@@ -12,6 +12,8 @@ import NotFound from "./pages/NotFound";
 import VerifyConfig from "./pages/VerifyConfig";
 import EnvDebug from "./pages/EnvDebug";
 import TitleOptimizerDemoPage from "./pages/TitleOptimizerDemoPage";
+import { V31DataCollection } from "./pages/V31DataCollection";
+import { V31Recommendations } from "./pages/V31Recommendations";
 
 export const routers = [
     {
@@ -73,6 +75,16 @@ export const routers = [
       path: "/title-optimizer-demo",
       name: 'title-optimizer-demo',
       element: <Layout><TitleOptimizerDemoPage /></Layout>,
+    },
+    {
+      path: "/v3.1/collection",
+      name: 'v3.1-collection',
+      element: <Layout><V31DataCollection /></Layout>,
+    },
+    {
+      path: "/v3.1/recommendations",
+      name: 'v3.1-recommendations',
+      element: <Layout><V31Recommendations /></Layout>,
     },
     /* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */
     {

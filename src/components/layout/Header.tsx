@@ -1,13 +1,15 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '../ui/button';
-import { 
-  Search, 
+import {
+  Search,
   Menu,
   TrendingUp,
   Package,
   BarChart3,
   Lightbulb,
   Heart,
+  Database,
+  Zap,
 } from 'lucide-react';
 import { Input } from '../ui/input';
 
@@ -20,6 +22,8 @@ export function Header() {
     { path: '/market-insights', label: '市场洞察', icon: BarChart3 },
     { path: '/recommendations', label: '智能推荐', icon: Lightbulb },
     { path: '/favorites', label: '收藏夹', icon: Heart },
+    { path: '/v3.1/collection', label: 'v3.1 采集', icon: Database },
+    { path: '/v3.1/recommendations', label: 'v3.1 推荐', icon: Zap },
   ];
   
   return (
