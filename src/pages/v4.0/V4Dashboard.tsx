@@ -32,6 +32,7 @@ import { ArrowLeft, Download, RefreshCw, CheckCircle, AlertCircle, FileSpreadshe
 
 // 集成组件
 import { DataTable } from '@/components/v4.0/dashboard/DataTable';
+import { DualPeriodDashboard } from '@/components/v4.0/dual-period';
 // import { ExportButton } from '@/components/v4.0/export/ExportButton';  // 临时禁用，排查 500 错误
 
 /**
@@ -876,12 +877,13 @@ export default function V4Dashboard() {
         {/* Main Content Tabs */}
         {hasData ? (
           <Tabs defaultValue="data" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid w-full grid-cols-6">
               <TabsTrigger value="data">数据明细</TabsTrigger>
               <TabsTrigger value="opportunity">商机分层</TabsTrigger>
               <TabsTrigger value="three-dim">三维流量</TabsTrigger>
               <TabsTrigger value="compass">红蓝海图</TabsTrigger>
               <TabsTrigger value="video">视频资产</TabsTrigger>
+              <TabsTrigger value="dual-period">双周期对比</TabsTrigger>
             </TabsList>
 
             {/* 数据明细 */}
@@ -1846,6 +1848,11 @@ export default function V4Dashboard() {
                   })()}
                 </CardContent>
               </Card>
+            </TabsContent>
+
+            {/* 双周期对比 */}
+            <TabsContent value="dual-period">
+              <DualPeriodDashboard />
             </TabsContent>
           </Tabs>
         ) : (

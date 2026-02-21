@@ -1,0 +1,387 @@
+
+> vite_react_shadcn_ts@0.0.0 dev
+> vite
+
+[2m19:24:12[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m Pre-transform error: Transform failed with 5 errors:
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1137:14: ERROR: Unexpected closing "TabsContent" tag does not match opening "div" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1735:12: ERROR: Unexpected closing "Tabs" tag does not match opening "TabsContent" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1745:9: ERROR: The character "}" is not valid inside a JSX element
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1746:8: ERROR: Unexpected closing "main" tag does not match opening "Tabs" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1747:10: ERROR: Unterminated regular expression
+  Plugin: [35mvite:esbuild[39m
+  File: [36mE:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx[39m:1137:14
+[33m  
+  [33mUnexpected closing "TabsContent" tag does not match opening "div" tag[33m
+  1135 |                  </Card>
+  1136 |                </div>
+  1137 |              </TabsContent>
+       |                ^
+  1138 |  
+  1139 |              {/* 三维流量 */}
+  
+  [33mUnexpected closing "Tabs" tag does not match opening "TabsContent" tag[33m
+  1733 |                </Card>
+  1734 |              </TabsContent>
+  1735 |            </Tabs>
+       |              ^
+  1736 |          ) : (
+  1737 |            <Card>
+  
+  [33mThe character "}" is not valid inside a JSX element[33m
+  1743 |              </CardContent>
+  1744 |            </Card>
+  1745 |          )}
+       |           ^
+  1746 |        </main>
+  1747 |      </div>
+  
+  [33mUnexpected closing "main" tag does not match opening "Tabs" tag[33m
+  1744 |            </Card>
+  1745 |          )}
+  1746 |        </main>
+       |          ^
+  1747 |      </div>
+  1748 |    );
+  
+  [33mUnterminated regular expression[33m
+  1745 |          )}
+  1746 |        </main>
+  1747 |      </div>
+       |            ^
+  1748 |    );
+  1749 |  }
+  [39m
+[2m19:24:12[22m [31m[1m[vite][22m[39m [31mInternal server error: Transform failed with 5 errors:
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1137:14: ERROR: Unexpected closing "TabsContent" tag does not match opening "div" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1735:12: ERROR: Unexpected closing "Tabs" tag does not match opening "TabsContent" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1745:9: ERROR: The character "}" is not valid inside a JSX element
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1746:8: ERROR: Unexpected closing "main" tag does not match opening "Tabs" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1747:10: ERROR: Unterminated regular expression[39m
+  Plugin: [35mvite:esbuild[39m
+  File: [36mE:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx[39m:1137:14
+[33m  
+  [33mUnexpected closing "TabsContent" tag does not match opening "div" tag[33m
+  1135 |                  </Card>
+  1136 |                </div>
+  1137 |              </TabsContent>
+       |                ^
+  1138 |  
+  1139 |              {/* 三维流量 */}
+  
+  [33mUnexpected closing "Tabs" tag does not match opening "TabsContent" tag[33m
+  1733 |                </Card>
+  1734 |              </TabsContent>
+  1735 |            </Tabs>
+       |              ^
+  1736 |          ) : (
+  1737 |            <Card>
+  
+  [33mThe character "}" is not valid inside a JSX element[33m
+  1743 |              </CardContent>
+  1744 |            </Card>
+  1745 |          )}
+       |           ^
+  1746 |        </main>
+  1747 |      </div>
+  
+  [33mUnexpected closing "main" tag does not match opening "Tabs" tag[33m
+  1744 |            </Card>
+  1745 |          )}
+  1746 |        </main>
+       |          ^
+  1747 |      </div>
+  1748 |    );
+  
+  [33mUnterminated regular expression[33m
+  1745 |          )}
+  1746 |        </main>
+  1747 |      </div>
+       |            ^
+  1748 |    );
+  1749 |  }
+  [39m
+      at failureErrorWithLog (E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:1467:15)
+      at E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:736:50
+      at responseCallbacks.<computed> (E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:603:9)
+      at handleIncomingPacket (E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:658:12)
+      at Socket.readFromStdout (E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:581:7)
+      at Socket.emit (node:events:508:28)
+      at addChunk (node:internal/streams/readable:559:12)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+      at Readable.push (node:internal/streams/readable:390:5)
+      at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+[2m19:24:47[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m Pre-transform error: Transform failed with 5 errors:
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1137:14: ERROR: Unexpected closing "TabsContent" tag does not match opening "div" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1748:12: ERROR: Unexpected closing "Tabs" tag does not match opening "TabsContent" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1758:9: ERROR: The character "}" is not valid inside a JSX element
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1759:8: ERROR: Unexpected closing "main" tag does not match opening "Tabs" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1760:10: ERROR: Unterminated regular expression
+  Plugin: [35mvite:esbuild[39m
+  File: [36mE:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx[39m:1137:14
+[33m  
+  [33mUnexpected closing "TabsContent" tag does not match opening "div" tag[33m
+  1135 |                  </Card>
+  1136 |                </div>
+  1137 |              </TabsContent>
+       |                ^
+  1138 |  
+  1139 |              {/* 三维流量 */}
+  
+  [33mUnexpected closing "Tabs" tag does not match opening "TabsContent" tag[33m
+  1746 |                </Card>
+  1747 |              </TabsContent>
+  1748 |            </Tabs>
+       |              ^
+  1749 |          ) : (
+  1750 |            <Card>
+  
+  [33mThe character "}" is not valid inside a JSX element[33m
+  1756 |              </CardContent>
+  1757 |            </Card>
+  1758 |          )}
+       |           ^
+  1759 |        </main>
+  1760 |      </div>
+  
+  [33mUnexpected closing "main" tag does not match opening "Tabs" tag[33m
+  1757 |            </Card>
+  1758 |          )}
+  1759 |        </main>
+       |          ^
+  1760 |      </div>
+  1761 |    );
+  
+  [33mUnterminated regular expression[33m
+  1758 |          )}
+  1759 |        </main>
+  1760 |      </div>
+       |            ^
+  1761 |    );
+  1762 |  }
+  [39m
+[2m19:24:47[22m [31m[1m[vite][22m[39m [31mInternal server error: Transform failed with 5 errors:
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1137:14: ERROR: Unexpected closing "TabsContent" tag does not match opening "div" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1748:12: ERROR: Unexpected closing "Tabs" tag does not match opening "TabsContent" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1758:9: ERROR: The character "}" is not valid inside a JSX element
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1759:8: ERROR: Unexpected closing "main" tag does not match opening "Tabs" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1760:10: ERROR: Unterminated regular expression[39m
+  Plugin: [35mvite:esbuild[39m
+  File: [36mE:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx[39m:1137:14
+[33m  
+  [33mUnexpected closing "TabsContent" tag does not match opening "div" tag[33m
+  1135 |                  </Card>
+  1136 |                </div>
+  1137 |              </TabsContent>
+       |                ^
+  1138 |  
+  1139 |              {/* 三维流量 */}
+  
+  [33mUnexpected closing "Tabs" tag does not match opening "TabsContent" tag[33m
+  1746 |                </Card>
+  1747 |              </TabsContent>
+  1748 |            </Tabs>
+       |              ^
+  1749 |          ) : (
+  1750 |            <Card>
+  
+  [33mThe character "}" is not valid inside a JSX element[33m
+  1756 |              </CardContent>
+  1757 |            </Card>
+  1758 |          )}
+       |           ^
+  1759 |        </main>
+  1760 |      </div>
+  
+  [33mUnexpected closing "main" tag does not match opening "Tabs" tag[33m
+  1757 |            </Card>
+  1758 |          )}
+  1759 |        </main>
+       |          ^
+  1760 |      </div>
+  1761 |    );
+  
+  [33mUnterminated regular expression[33m
+  1758 |          )}
+  1759 |        </main>
+  1760 |      </div>
+       |            ^
+  1761 |    );
+  1762 |  }
+  [39m
+      at failureErrorWithLog (E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:1467:15)
+      at E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:736:50
+      at responseCallbacks.<computed> (E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:603:9)
+      at handleIncomingPacket (E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:658:12)
+      at Socket.readFromStdout (E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:581:7)
+      at Socket.emit (node:events:508:28)
+      at addChunk (node:internal/streams/readable:559:12)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+      at Readable.push (node:internal/streams/readable:390:5)
+      at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+[2m19:25:28[22m [31m[1m[vite][22m[39m [31m[2m(client)[22m[39m Pre-transform error: Transform failed with 5 errors:
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1137:14: ERROR: Unexpected closing "TabsContent" tag does not match opening "div" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1761:12: ERROR: Unexpected closing "Tabs" tag does not match opening "TabsContent" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1771:9: ERROR: The character "}" is not valid inside a JSX element
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1772:8: ERROR: Unexpected closing "main" tag does not match opening "Tabs" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1773:10: ERROR: Unterminated regular expression
+  Plugin: [35mvite:esbuild[39m
+  File: [36mE:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx[39m:1137:14
+[33m  
+  [33mUnexpected closing "TabsContent" tag does not match opening "div" tag[33m
+  1135 |                  </Card>
+  1136 |                </div>
+  1137 |              </TabsContent>
+       |                ^
+  1138 |  
+  1139 |              {/* 三维流量 */}
+  
+  [33mUnexpected closing "Tabs" tag does not match opening "TabsContent" tag[33m
+  1759 |                </Card>
+  1760 |              </TabsContent>
+  1761 |            </Tabs>
+       |              ^
+  1762 |          ) : (
+  1763 |            <Card>
+  
+  [33mThe character "}" is not valid inside a JSX element[33m
+  1769 |              </CardContent>
+  1770 |            </Card>
+  1771 |          )}
+       |           ^
+  1772 |        </main>
+  1773 |      </div>
+  
+  [33mUnexpected closing "main" tag does not match opening "Tabs" tag[33m
+  1770 |            </Card>
+  1771 |          )}
+  1772 |        </main>
+       |          ^
+  1773 |      </div>
+  1774 |    );
+  
+  [33mUnterminated regular expression[33m
+  1771 |          )}
+  1772 |        </main>
+  1773 |      </div>
+       |            ^
+  1774 |    );
+  1775 |  }
+  [39m
+[2m19:25:29[22m [31m[1m[vite][22m[39m [31mInternal server error: Transform failed with 5 errors:
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1137:14: ERROR: Unexpected closing "TabsContent" tag does not match opening "div" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1761:12: ERROR: Unexpected closing "Tabs" tag does not match opening "TabsContent" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1771:9: ERROR: The character "}" is not valid inside a JSX element
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1772:8: ERROR: Unexpected closing "main" tag does not match opening "Tabs" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1773:10: ERROR: Unterminated regular expression[39m
+  Plugin: [35mvite:esbuild[39m
+  File: [36mE:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx[39m:1137:14
+[33m  
+  [33mUnexpected closing "TabsContent" tag does not match opening "div" tag[33m
+  1135 |                  </Card>
+  1136 |                </div>
+  1137 |              </TabsContent>
+       |                ^
+  1138 |  
+  1139 |              {/* 三维流量 */}
+  
+  [33mUnexpected closing "Tabs" tag does not match opening "TabsContent" tag[33m
+  1759 |                </Card>
+  1760 |              </TabsContent>
+  1761 |            </Tabs>
+       |              ^
+  1762 |          ) : (
+  1763 |            <Card>
+  
+  [33mThe character "}" is not valid inside a JSX element[33m
+  1769 |              </CardContent>
+  1770 |            </Card>
+  1771 |          )}
+       |           ^
+  1772 |        </main>
+  1773 |      </div>
+  
+  [33mUnexpected closing "main" tag does not match opening "Tabs" tag[33m
+  1770 |            </Card>
+  1771 |          )}
+  1772 |        </main>
+       |          ^
+  1773 |      </div>
+  1774 |    );
+  
+  [33mUnterminated regular expression[33m
+  1771 |          )}
+  1772 |        </main>
+  1773 |      </div>
+       |            ^
+  1774 |    );
+  1775 |  }
+  [39m
+      at failureErrorWithLog (E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:1467:15)
+      at E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:736:50
+      at responseCallbacks.<computed> (E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:603:9)
+      at handleIncomingPacket (E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:658:12)
+      at Socket.readFromStdout (E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:581:7)
+      at Socket.emit (node:events:508:28)
+      at addChunk (node:internal/streams/readable:559:12)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+      at Readable.push (node:internal/streams/readable:390:5)
+      at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+[2m19:28:34[22m [31m[1m[vite][22m[39m [31mInternal server error: Transform failed with 5 errors:
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1137:14: ERROR: Unexpected closing "TabsContent" tag does not match opening "div" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1761:12: ERROR: Unexpected closing "Tabs" tag does not match opening "TabsContent" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1771:9: ERROR: The character "}" is not valid inside a JSX element
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1772:8: ERROR: Unexpected closing "main" tag does not match opening "Tabs" tag
+E:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx:1773:10: ERROR: Unterminated regular expression[39m
+  Plugin: [35mvite:esbuild[39m
+  File: [36mE:/04-Claude/Projects/tiktok_xuanping/src/pages/v4.0/V4Dashboard.tsx[39m:1137:14
+[33m  
+  [33mUnexpected closing "TabsContent" tag does not match opening "div" tag[33m
+  1135 |                  </Card>
+  1136 |                </div>
+  1137 |              </TabsContent>
+       |                ^
+  1138 |  
+  1139 |              {/* 三维流量 */}
+  
+  [33mUnexpected closing "Tabs" tag does not match opening "TabsContent" tag[33m
+  1759 |                </Card>
+  1760 |              </TabsContent>
+  1761 |            </Tabs>
+       |              ^
+  1762 |          ) : (
+  1763 |            <Card>
+  
+  [33mThe character "}" is not valid inside a JSX element[33m
+  1769 |              </CardContent>
+  1770 |            </Card>
+  1771 |          )}
+       |           ^
+  1772 |        </main>
+  1773 |      </div>
+  
+  [33mUnexpected closing "main" tag does not match opening "Tabs" tag[33m
+  1770 |            </Card>
+  1771 |          )}
+  1772 |        </main>
+       |          ^
+  1773 |      </div>
+  1774 |    );
+  
+  [33mUnterminated regular expression[33m
+  1771 |          )}
+  1772 |        </main>
+  1773 |      </div>
+       |            ^
+  1774 |    );
+  1775 |  }
+  [39m
+      at failureErrorWithLog (E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:1467:15)
+      at E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:736:50
+      at responseCallbacks.<computed> (E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:603:9)
+      at handleIncomingPacket (E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:658:12)
+      at Socket.readFromStdout (E:\04-Claude\Projects\tiktok_xuanping\node_modules\esbuild\lib\main.js:581:7)
+      at Socket.emit (node:events:508:28)
+      at addChunk (node:internal/streams/readable:559:12)
+      at readableAddChunkPushByteMode (node:internal/streams/readable:510:3)
+      at Readable.push (node:internal/streams/readable:390:5)
+      at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
