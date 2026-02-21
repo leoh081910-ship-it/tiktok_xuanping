@@ -1,0 +1,430 @@
+/**
+ * V4.0 文件上传页面
+ * 支持拖拽上传、批量上传、文件预览
+ */
+
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useV4Store } from '@/stores/v4.0-store';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Upload, FileSpreadsheet, X, Check, AlertCircle, Loader2 } from 'lucide-react';
+import type { RawExcelData } from '@/types/v4.0';
+import { ExcelParser } from '@/lib/v4.0/ExcelParser';
+import { MultiRankAggregator } from '@/lib/v4.0/MultiRankAggregator';
+import type { ParsedRankData } from '@/lib/v4.0/MultiRankAggregator';
+import type { ExcelFileData } from '@/lib/v4.0/ExcelParser';
+import type { ParsedRankData } from '@/lib/v4.0/MultiRankAggregator';
+
+// Web Worker 大文件阈值（10MB）
+const LARGE_FILE_THRESHOLD = 10 * 1024 * 1024; // 10MB in bytes
+
+export default function V4FileUpload() {
+  const navigate = useNavigate();
+  const { setRawData, setCurrentStep, setError } = useV4Store();
+
+  const [isDragging, setIsDragging] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+  const [parsedFiles, setParsedFiles] = useState<ParsedRankData[]>([]);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [useWorker, setUseWorker] = useState(false); // 是否使用Worker
+
+  // Web Worker 大文件阈值（10MB）
+  const LARGE_FILE_THRESHOLD = 10 * 1024 * 1024; // 10MB in bytes
+
+  /**
+   * 检测榜单类型（从文件名）
+   */
+  const detectRankType = (fileName: string): string => {
+    const lower = fileName.toLowerCase();
+    if (lower.includes('总榜')) return 'total';
+    if (lower.includes('达人榜')) return 'influencer';
+    if (lower.includes('视频榜')) return 'video';
+    if (lower.includes('直播榜')) return 'live';
+    if (lower.includes('商品卡榜')) return 'card';
+    if (lower.includes('新looks榜')) return 'new';
+    return 'total'; // 默认
+  };
+
+  /**
+   * 使用Web Worker解析大文件
+   */
+  const parseFileWithWorker = (file: File): Promise<any> => {
+    return new Promise((resolve, reject) => {
+      const worker = new Worker(new URL('../workers/parser-worker.ts', import.meta.url));
+      let lastPercent = 0;
+
+      worker.onmessage = (e) => {
+        const message = e.data;
+
+        if (message.type === 'progress') {
+          const { current, total, percent } = message as any;
+          setProgress({
+            current: current || 0,
+            total: total || 0,
+            percent: percent || 0
+          });
+          lastPercent = percent;
+        } else if (message.type === 'success') {
+          resolve(message.result);
+          worker.terminate();
+        } else if (message.type === 'error') {
+          reject(new Error(message.error));
+          worker.terminate();
+        }
+      };
+
+      worker.onerror = (error) => {
+        reject(new Error(`Worker error: ${error.message}`));
+        worker.terminate();
+      };
+
+      // 读取文件并发送
+      const reader = new FileReader();
+      reader.onload = () => {
+        worker.postMessage({
+          type: 'parse',
+          fileData: reader.result,
+          fileName: file.name
+        });
+      };
+      reader.onerror = () => {
+        reject(new Error('文件读取失败'));
+        worker.terminate();
+      };
+      reader.readAsArrayBuffer(file);
+    });
+  };
+
+  /**
+   * 使用主线程解析小文件
+   */
+  const parseFileWithMainThread = async (file: File): Promise<ParsedRankData | null> => {
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const excelData = await ExcelParser.parseFile(arrayBuffer, file.name);
+
+      return {
+        fileName: excelData.fileName,
+        rankType: detectRankType(file.name),
+        dateRange: '7天',
+        products: excelData.sheets[0]?.rows || []
+      };
+    } catch (error) {
+      console.error(`Main thread parse error: ${error}`);
+      return null;
+    }
+  };
+
+  // 支持的文件类型
+  const acceptedTypes = [
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ];
+
+  /**
+   * 处理文件选择
+   */
+  const handleFileSelect = (selectedFiles: FileList | null) => {
+    if (!selectedFiles) return;
+
+    const validFiles = Array.from(selectedFiles).filter((file) => {
+      const isValid = acceptedTypes.includes(file.type) || file.name.endsWith('.xls') || file.name.endsWith('.xlsx');
+      if (!isValid) {
+        setError(`不支持的文件类型: ${file.name}`);
+      }
+      return isValid;
+    });
+
+    setFiles((prev) => [...prev, ...validFiles]);
+    setError(null);
+  };
+
+  /**
+   * 处理拖拽事件
+   */
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    handleFileSelect(e.dataTransfer.files);
+  };
+
+  /**
+   * 移除文件
+   */
+  const removeFile = (index: number) => {
+    setFiles((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  /**
+   * 解析Excel文件
+   * TODO: 实现Excel解析逻辑
+   */
+  const parseFiles = async () => {
+    if (files.length === 0) {
+      setError('请先选择文件');
+      return;
+    }
+
+    setIsProcessing(true);
+
+    try {
+      // 模拟解析过程
+      // TODO: 实际实现时调用 parseExcelFile
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      // 模拟解析结果
+      const mockData: RawExcelData = {
+        fileName: files.length === 1 ? files[0].name : `${files.length}个文件`,
+        sheets: {
+          'Sheet1': [], // 实际数据
+        },
+        uploadedAt: new Date().toISOString(),
+        fileSize: files.reduce((sum, f) => sum + f.size, 0),
+      };
+
+      setParsedData(mockData);
+      setRawData(mockData);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : '解析失败');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  /**
+   * 开始数据处理
+   */
+  const startProcessing = () => {
+    if (!parsedData) {
+      setError('请先解析文件');
+      return;
+    }
+    setCurrentStep('processing');
+    navigate('/v4.0/processing');
+  };
+
+  /**
+   * 重置
+   */
+  const reset = () => {
+    setFiles([]);
+    setParsedData(null);
+    setError(null);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+      {/* Header */}
+      <header className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                TikTok选品系统 v4.0
+              </h1>
+              <p className="text-sm text-muted-foreground">文件上传</p>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => navigate('/v4.0')}>
+                返回首页
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-4 py-12">
+        {/* Progress Steps */}
+        <div className="max-w-4xl mx-auto mb-12">
+          <div className="flex items-center justify-between">
+            {[
+              { step: '1', title: '数据上传', active: true },
+              { step: '2', title: '数据处理', active: false },
+              { step: '3', title: '分析看板', active: false },
+            ].map((item, index) => (
+              <div key={index} className="flex-1 flex items-center">
+                <div className="flex-1">
+                  <div className={`flex items-center justify-center w-10 h-10 rounded-full ${
+                    item.active ? 'bg-gradient-to-br from-blue-600 to-purple-600 text-white' : 'bg-gray-200 text-gray-600'
+                  } font-semibold`}>
+                    {item.step}
+                  </div>
+                  <p className={`text-sm text-center mt-2 ${item.active ? 'font-semibold' : ''}`}>
+                    {item.title}
+                  </p>
+                </div>
+                {index < 2 && (
+                  <div className={`flex-1 h-0.5 mx-2 ${item.active ? 'bg-gradient-to-r from-blue-600 to-purple-600' : 'bg-gray-200'}`} />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="max-w-4xl mx-auto space-y-6">
+          {/* Upload Area */}
+          {!parsedData && (
+            <Card>
+              <CardHeader>
+                <CardTitle>上传Excel文件</CardTitle>
+                <CardDescription>
+                  支持 .xls 和 .xlsx 格式，可批量上传多个文件
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {/* Dropzone */}
+                <div
+                  className={`border-2 border-dashed rounded-lg p-12 text-center transition-colors ${
+                    isDragging
+                      ? 'border-blue-500 bg-blue-50'
+                      : 'border-gray-300 hover:border-gray-400'
+                  }`}
+                  onDragOver={handleDragOver}
+                  onDragLeave={handleDragLeave}
+                  onDrop={handleDrop}
+                >
+                  <Upload className="h-16 w-16 mx-auto mb-4 text-gray-400" />
+                  <p className="text-lg font-semibold mb-2">
+                    拖拽文件到此处，或点击选择
+                  </p>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    支持 .xls 和 .xlsx 格式
+                  </p>
+                  <input
+                    type="file"
+                    multiple
+                    accept=".xls,.xlsx"
+                    className="hidden"
+                    id="file-upload"
+                    onChange={(e) => handleFileSelect(e.target.files)}
+                  />
+                  <label htmlFor="file-upload">
+                    <Button asChild>
+                      <span>选择文件</span>
+                    </Button>
+                  </label>
+                </div>
+
+                {/* File List */}
+                {files.length > 0 && (
+                  <div className="mt-6">
+                    <h3 className="font-semibold mb-3">已选择的文件 ({files.length})</h3>
+                    <div className="space-y-2">
+                      {files.map((file, index) => (
+                        <div
+                          key={index}
+                          className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                        >
+                          <div className="flex items-center gap-3 flex-1">
+                            <FileSpreadsheet className="h-5 w-5 text-green-600" />
+                            <div className="flex-1 min-w-0">
+                              <p className="font-medium truncate">{file.name}</p>
+                              <p className="text-sm text-muted-foreground">
+                                {(file.size / 1024).toFixed(2)} KB
+                              </p>
+                            </div>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeFile(index)}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Actions */}
+                {files.length > 0 && (
+                  <div className="mt-6 flex gap-3">
+                    <Button onClick={parseFiles} disabled={isProcessing}>
+                      {isProcessing ? '解析中...' : '解析文件'}
+                    </Button>
+                    <Button variant="outline" onClick={reset}>
+                      重新选择
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Preview */}
+          {parsedData && (
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-2">
+                  <Check className="h-5 w-5 text-green-600" />
+                  <CardTitle>解析成功</CardTitle>
+                </div>
+                <CardDescription>
+                  文件: {parsedData.fileName} | 大小: {(parsedData.fileSize / 1024).toFixed(2)} KB
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                    <p className="text-sm text-green-800">
+                      ✓ 文件解析成功，共 {Object.keys(parsedData.sheets).length} 个工作表
+                    </p>
+                  </div>
+
+                  <div className="flex gap-3">
+                    <Button onClick={startProcessing}>
+                      开始数据处理
+                    </Button>
+                    <Button variant="outline" onClick={reset}>
+                      重新上传
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Tips */}
+          <Card>
+            <CardHeader>
+              <CardTitle>使用提示</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li className="flex items-start gap-2">
+                  <AlertCircle className="h-4 w-4 mt-0.5" />
+                  <span>确保Excel文件包含必要的列：Product_ID, Title, Price, Sales_Volume等</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <AlertCircle className="h-4 w-4 mt-0.5" />
+                  <span>价格列支持格式："$1-100", "1万-10万", "1k-100k"等</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <AlertCircle className="h-4 w-4 mt-0.5" />
+                  <span>视频链接列格式：Video_Link_1, Video_Link_2, ... 支持无限链接</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <AlertCircle className="h-4 w-4 mt-0.5" />
+                  <span>建议批量上传多个文件以提高处理效率</span>
+                </li>
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+      </main>
+    </div>
+  );
+}
