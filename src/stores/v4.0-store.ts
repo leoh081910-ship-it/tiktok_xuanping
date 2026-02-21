@@ -108,7 +108,7 @@ const initialETLStages: ETLStageDetail[] = [
   {
     stage: 'load',
     name: '数据加载',
-    description: 'IndexedDB持久化存储',
+    description: 'IndexedDB本地存储 + Supabase云端同步',
     status: 'pending',
     progress: 0,
   },

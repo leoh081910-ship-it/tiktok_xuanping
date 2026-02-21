@@ -14,6 +14,7 @@ import { ArrowLeft, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { DataCleaningEngine } from '@/lib/v4.0/DataCleaningEngine';
 import { MultiRankAggregator } from '@/lib/v4.0/MultiRankAggregator';
 import { ScoringEngine } from '@/lib/v4.0/ScoringEngine';
+import { savePeriodData } from '@/lib/v4.0/PeriodDataService';
 import type { ParsedRankData, AggregatedProduct, ScoredProduct } from '@/types/v4.0';
 
 export default function V4DataProcessing() {
@@ -326,10 +327,11 @@ export default function V4DataProcessing() {
           startTime: new Date().toISOString(),
         });
 
-        // ✅ 阶段4: Load（保存到Store）
+        // ✅ 阶段4: Load（保存到Store + 数据库）
         updateETLStage('load', { status: 'processing', progress: 0 });
         const { setScoredData } = useV4Store.getState();
 
+        // 4.1 保存到前端 Store
         setScoredData({
           products: scoredProducts,
           threeDimFusion: [],  // TODO: 暂不需要
@@ -342,11 +344,86 @@ export default function V4DataProcessing() {
           },
         });
 
+        updateETLStage('load', { status: 'processing', progress: 50 });
+
+        // 4.2 保存到数据库（双周期支持）
+        console.log('[ETL] 开始保存到数据库...');
+
+        // 保存本期数据
+        if (currentPeriodFiles && currentPeriodFiles.length > 0) {
+          const currentResult = await savePeriodData(
+            currentPeriodFiles.map(f => f.fileName),
+            scoredProducts.filter(p => !p.diffData?.isNewEntry || p.diffData.referencePeriodId === null),
+            'ALL'
+          );
+          console.log('[ETL] 本期数据保存结果:', currentResult);
+        }
+
+        // 保存参考期数据（如果有）
+        if (referencePeriodFiles && referencePeriodFiles.length > 0) {
+          // 参考期产品需要重新评分
+          const refAllProducts = referencePeriodFiles.flatMap(f => f.products);
+          const refCleanedProducts = DataCleaningEngine.cleanProducts(refAllProducts);
+
+          // 简化处理：直接聚合参考期数据
+          const refRankMap = new Map<string, ParsedRankData[]>();
+          for (const file of referencePeriodFiles) {
+            if (!refRankMap.has(file.rankType)) {
+              refRankMap.set(file.rankType, []);
+            }
+            refRankMap.get(file.rankType)!.push(file);
+          }
+
+          const mergeRefRankDataList = (files: ParsedRankData[] | undefined): ParsedRankData => {
+            const empty: ParsedRankData = { fileName: 'empty', rankType: 'total', dateRange: '28天', products: [] };
+            if (!files || files.length === 0) return empty;
+            if (files.length === 1) return files[0];
+
+            const mergedProducts = new Map<string, any>();
+            for (const file of files) {
+              for (const product of file.products) {
+                const normalizedTitle = MultiRankAggregator.normalizeTitle(product.title);
+                if (!mergedProducts.has(normalizedTitle)) {
+                  mergedProducts.set(normalizedTitle, product);
+                }
+              }
+            }
+            return {
+              fileName: `${files.length}个参考文件合并`,
+              rankType: files[0].rankType,
+              dateRange: files[0].dateRange,
+              products: Array.from(mergedProducts.values()),
+            };
+          };
+
+          const refAggregated = MultiRankAggregator.aggregateRankData(
+            mergeRefRankDataList(refRankMap.get('influencer')),
+            mergeRefRankDataList(refRankMap.get('video')),
+            mergeRefRankDataList(refRankMap.get('live')),
+            mergeRefRankDataList(refRankMap.get('card')),
+            mergeRefRankDataList(refRankMap.get('new')),
+            mergeRefRankDataList(refRankMap.get('total')),
+            mergeRefRankDataList(refRankMap.get('gmv')),
+            mergeRefRankDataList(refRankMap.get('surge')),
+            mergeRefRankDataList(refRankMap.get('opportunity')),
+            mergeRefRankDataList(refRankMap.get('keyword'))
+          );
+
+          const refScored = refAggregated.map(p => ScoringEngine.scoreProduct(p));
+
+          const refResult = await savePeriodData(
+            referencePeriodFiles.map(f => f.fileName),
+            refScored,
+            'ALL'
+          );
+          console.log('[ETL] 参考期数据保存结果:', refResult);
+        }
+
         updateETLStage('load', { status: 'completed', progress: 100 });
         setETLProgress({
           stage: 'load',
           progress: 100,
-          message: '加载完成',
+          message: '加载完成（含数据库保存）',
           startTime: new Date().toISOString(),
         });
 
@@ -541,7 +618,7 @@ export default function V4DataProcessing() {
                   <strong>数据评分</strong>: 八维度评分、三维流量融合、商机分层
                 </li>
                 <li>
-                  <strong>数据加载</strong>: IndexedDB持久化存储
+                  <strong>数据加载</strong>: IndexedDB本地存储 + Supabase云端同步（支持双周期对比）
                 </li>
               </ul>
             </CardContent>
