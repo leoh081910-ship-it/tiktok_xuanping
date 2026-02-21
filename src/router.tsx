@@ -14,6 +14,11 @@ import EnvDebug from "./pages/EnvDebug";
 import TitleOptimizerDemoPage from "./pages/TitleOptimizerDemoPage";
 import { V31DataCollection } from "./pages/V31DataCollection";
 import { V31Recommendations } from "./pages/V31Recommendations";
+import V4Home from "./pages/v4.0/V4Home";
+import V4FileUpload from "./pages/v4.0/V4FileUpload";
+import V4DataProcessing from "./pages/v4.0/V4DataProcessing";
+import V4Dashboard from "./pages/v4.0/V4Dashboard";
+import V4DashboardEnhanced from "./pages/v4.0/V4DashboardEnhanced";
 
 export const routers = [
     {
@@ -85,6 +90,31 @@ export const routers = [
       path: "/v3.1/recommendations",
       name: 'v3.1-recommendations',
       element: <Layout><V31Recommendations /></Layout>,
+    },
+    {
+      path: "/v4.0",
+      name: 'v4.0-home',
+      element: <V4Home />,
+    },
+    {
+      path: "/v4.0/upload",
+      name: 'v4.0-upload',
+      element: <V4FileUpload />,
+    },
+    {
+      path: "/v4.0/processing",
+      name: 'v4.0-processing',
+      element: <V4DataProcessing />,
+    },
+    {
+      path: "/v4.0/dashboard",
+      name: 'v4.0-dashboard',
+      element: <V4Dashboard />,
+    },
+    {
+      path: "/v4.0/smart",
+      name: 'v4.0-smart',
+      element: <V4DashboardEnhanced />,
     },
     /* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */
     {

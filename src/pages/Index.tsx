@@ -219,7 +219,21 @@ const Index = () => {
       </div>
       
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <Card className="hover:shadow-lg transition-shadow cursor-pointer group border-2 border-blue-500">
+          <Link to="/v4.0">
+            <CardHeader>
+              <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center mb-4">
+                <span className="text-2xl font-bold text-white">4.0</span>
+              </div>
+              <CardTitle className="text-blue-600">TikTok选品系统 v4.0</CardTitle>
+              <CardDescription>
+                🚀 全新版本！三维流量融合、商机分层、视频资产库
+              </CardDescription>
+            </CardHeader>
+          </Link>
+        </Card>
+
         <Card className="hover:shadow-lg transition-shadow cursor-pointer group">
           <Link to="/products">
             <CardHeader>
@@ -233,7 +247,7 @@ const Index = () => {
             </CardHeader>
           </Link>
         </Card>
-        
+
         <Card className="hover:shadow-lg transition-shadow cursor-pointer group">
           <Link to="/market-insights">
             <CardHeader>
@@ -247,7 +261,7 @@ const Index = () => {
             </CardHeader>
           </Link>
         </Card>
-        
+
         <Card className="hover:shadow-lg transition-shadow cursor-pointer group">
           <Link to="/data-collection">
             <CardHeader>

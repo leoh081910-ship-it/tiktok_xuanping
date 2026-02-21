@@ -1,10 +1,8 @@
 /**
  * TikTok选品系统 v3.1 - Supabase集成层
- *
  * 连接前端UI与v3.1核心引擎的API接口
  */
 
-import { createClient } from '@supabase/supabase-js';
 import type {
   ProductFeatureMatrix,
   ComprehensiveScores,
@@ -14,13 +12,14 @@ import type {
 } from '../../v3.1_integration/types';
 
 // ============================================================================
-// Supabase客户端初始化
+// Supabase客户端初始化（使用统一的客户端实例）
 // ============================================================================
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+// 从统一的客户端导入，避免重复实例
+import { supabase as unifiedSupabase } from '../supabase/client';
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// 重新导出统一客户端，保持 API 兼容性
+export const supabase = unifiedSupabase;
 
 // ============================================================================
 // v3.1数据采集API

@@ -202,3 +202,26 @@ body,
   );
   background-size: 1000px 100%;
 }
+
+/* ========================================
+   v4.0 视频资产库滚动条样式
+   ======================================== */
+
+/* ✅ 滚动条样式优化 */
+.scrollbar-thin::-webkit-scrollbar {
+  height: 8px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

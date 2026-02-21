@@ -25,6 +25,7 @@ export interface Product {
     currency: string;
     originalPrice?: number;
     discount?: number;
+    priceRange?: string; // 价格区间 "S$1,000.00 ~ S$1,000.00"
   };
   sales: {
     total: number;
@@ -39,7 +40,7 @@ export interface Product {
   competition: {
     level: 'low' | 'medium' | 'high';
     score: number; // 0-100
-    competitors: number;
+    competitors: number; // 同类产品数量
   };
   category: {
     primary: string;
@@ -48,6 +49,31 @@ export interface Product {
   };
   countries: CountryCode[]; // 适用国家
   profitMargin?: number; // 利润率估算
+
+  // 榜单数据字段（来自 TK 商品榜）
+  rankingData?: {
+    rank?: number; // 排名
+    gmv?: number; // GMV 商品交易总额
+    clicks?: number; // 点击次数
+    ctr?: number; // 点击率 Click-Through Rate
+    ctrIndex?: number; // CTR 指数
+    ctorScore?: number; // CTOR 评分 Click-To-Order Rate
+    productCount?: number; // 同类产品数量
+    period?: '7天' | '28天'; // 统计周期
+  };
+
+  // 店铺信息
+  shopInfo?: {
+    name: string;
+    imageUrl?: string;
+  };
+
+  // 视频数据（来自 TK 视频榜）
+  videoData?: {
+    videoUrls: string[]; // 视频链接列表
+    videoCount: number; // 视频数量
+  };
+
   supplier?: {
     name: string;
     platform: string;
@@ -65,6 +91,17 @@ export interface Product {
     engagement: number;
     hashtags: string[];
   };
+
+  // 关键词数据（来自 TK 关键词榜）
+  keywordData?: {
+    keyword: string; // 关键词
+    searchVolume?: number; // 搜索量
+    productClicks?: number; // 商品点击数
+    skuSalesIndex?: number; // SKU 销售指数
+    activeProducts?: number; // 在售商品
+    avgPrice?: number; // 平均价格
+  };
+
   createdAt: string;
   updatedAt: string;
 }
